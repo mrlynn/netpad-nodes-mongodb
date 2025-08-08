@@ -1,0 +1,68 @@
+{
+  "name": "netpad-nodes-mongodb",
+  "version": "1.0.0",
+  "description": "MongoDB integration nodes for NetPad - Query, Insert, Update, Delete operations",
+  "main": "dist/index.js",
+  "keywords": [
+    "netpad-community-node-package",
+    "mongodb",
+    "database",
+    "nosql",
+    "query",
+    "crud"
+  ],
+  "author": {
+    "name": "NetPad Community",
+    "email": "community@netpad.io"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/netpad-io/netpad-nodes-mongodb"
+  },
+  "bugs": {
+    "url": "https://github.com/netpad-io/netpad-nodes-mongodb/issues"
+  },
+  "homepage": "https://github.com/netpad-io/netpad-nodes-mongodb#readme",
+  "netpad": {
+    "version": 1,
+    "nodes": [
+      "dist/nodes/MongoDBQuery.js",
+      "dist/nodes/MongoDBInsert.js"
+    ],
+    "executors": [
+      "dist/executors/MongoDBQueryExecutor.js",
+      "dist/executors/MongoDBInsertExecutor.js",
+      "dist/executors/MongoDBUpdateExecutor.js",
+      "dist/executors/MongoDBDeleteExecutor.js",
+      "dist/executors/MongoDBAggregateExecutor.js"
+    ]
+  },
+  "scripts": {
+    "build": "npm run clean && npm run compile",
+    "clean": "rimraf dist",
+    "compile": "tsc",
+    "watch": "tsc --watch",
+    "prepublishOnly": "npm run build",
+    "test": "echo \"No tests yet\""
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@types/react": "^18.0.0",
+    "rimraf": "^5.0.0",
+    "typescript": "^5.0.0"
+  },
+  "peerDependencies": {
+    "react": "^18.0.0 || ^19.0.0",
+    "@mui/material": "^5.0.0 || ^6.0.0",
+    "@mui/icons-material": "^5.0.0 || ^6.0.0"
+  },
+  "files": [
+    "dist/**/*",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=14.0.0"
+  }
+}

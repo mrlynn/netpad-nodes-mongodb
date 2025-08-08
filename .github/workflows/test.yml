@@ -1,0 +1,83 @@
+name: Test and Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [16, 18, 20]
+        
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        
+      - name: Setup Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          registry-url: 'https://registry.npmjs.org'
+          
+      - name: Install dependencies
+        run: npm ci
+        
+      - name: Lint code
+        run: npm run lint || echo "No lint script configured"
+        
+      - name: Run tests
+        run: npm test
+        
+      - name: Build package
+        run: npm run build
+        
+      - name: Check TypeScript compilation
+        run: npx tsc --noEmit
+        
+      - name: Validate NetPad package structure
+        run: |
+          # Check if package.json has required netpad configuration
+          node -e "
+            const pkg = require('./package.json');
+            if (!pkg.keywords.includes('netpad-community-node-package')) {
+              throw new Error('Missing netpad-community-node-package keyword');
+            }
+            if (!pkg.netpad || !pkg.netpad.nodes) {
+              throw new Error('Missing netpad configuration');
+            }
+            console.log('✅ NetPad package structure is valid');
+          "
+          
+      - name: Check dist files exist
+        run: |
+          # Verify all files listed in netpad.nodes exist
+          node -e "
+            const pkg = require('./package.json');
+            const fs = require('fs');
+            const path = require('path');
+            
+            for (const nodeFile of pkg.netpad.nodes || []) {
+              if (!fs.existsSync(nodeFile)) {
+                throw new Error(\`Node file not found: \${nodeFile}\`);
+              }
+            }
+            
+            for (const executorFile of pkg.netpad.executors || []) {
+              if (!fs.existsSync(executorFile)) {
+                throw new Error(\`Executor file not found: \${executorFile}\`);
+              }
+            }
+            
+            for (const credFile of pkg.netpad.credentials || []) {
+              if (!fs.existsSync(credFile)) {
+                throw new Error(\`Credential file not found: \${credFile}\`);
+              }
+            }
+            
+            console.log('✅ All NetPad files are present');
+          "
